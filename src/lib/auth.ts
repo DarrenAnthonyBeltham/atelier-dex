@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
-import { getJson, setJson, updateLeaderboardScore } from '@/lib/redis';
+import { getJson, getRedisClient, setJson, updateLeaderboardScore } from '@/lib/redis';
 import { PublicProfile, RankTier, SavedDeckSlot } from '@/types/tcg';
 
 export interface StoredUser extends Omit<PublicProfile, 'tier'> {
@@ -51,6 +51,14 @@ export function hashPassword(password: string, salt?: string) {
   const usedSalt = salt || crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(password, usedSalt, 64).toString('hex');
   return { hash, salt: usedSalt };
+}
+
+export function verifyPassword(password: string, storedHash: string, salt: string): boolean {
+  const { hash } = hashPassword(password, salt);
+  const hashBuf = Buffer.from(hash, 'hex');
+  const storedBuf = Buffer.from(storedHash, 'hex');
+  if (hashBuf.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(hashBuf, storedBuf);
 }
 
 function signToken(username: string): string {
@@ -110,12 +118,17 @@ export async function getUserByUsername(username: string): Promise<StoredUser | 
 }
 
 export async function saveUser(user: StoredUser): Promise<void> {
+  const cleanUsername = user.username.toLowerCase().trim();
+  const key = `tcg-user:${cleanUsername}`;
   const elo = typeof user.elo === 'number' ? user.elo : 1000;
   user.elo = elo;
+
+  const redis = await getRedisClient();
   await Promise.all([
-    setJson(`tcg-user:${user.username.toLowerCase().trim()}`, user),
-    updateLeaderboardScore(user.username, elo),
+    setJson(key, user),
+    updateLeaderboardScore(cleanUsername, elo),
   ]);
+  await redis.persist(key);
 }
 
 export async function setSessionCookie(username: string) {
