@@ -4,3 +4,80 @@ body {
   background-color: #f5f5f5;
   color: #333333;
 }
+
+@keyframes lungeUp {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-32px) scale(1.12); }
+}
+
+@keyframes lungeDown {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(32px) scale(1.12); }
+}
+
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(-10px) rotate(-3deg); filter: brightness(1.8) saturate(2); }
+  40% { transform: translateX(10px) rotate(3deg); }
+  60% { transform: translateX(-8px) rotate(-2deg); }
+  80% { transform: translateX(8px) rotate(2deg); }
+}
+
+@keyframes damageFloat {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -12px) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+}
+
+.animate-lunge-up { animation: lungeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-lunge-down { animation: lungeDown 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-hit-shake { animation: hitShake 0.5s ease-in-out 0.25s; }
+.animate-damage-float { animation: damageFloat 1.25s ease-out forwards; }
+
+@keyframes splashFlash {
+  0% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+
+@keyframes splashBand {
+  0% { opacity: 0; transform: translateX(-14%) scaleY(0.25); }
+  16% { opacity: 1; transform: translateX(0) scaleY(1); }
+  80% { opacity: 1; transform: translateX(0) scaleY(1); }
+  100% { opacity: 0; transform: translateX(14%) scaleY(0.4); }
+}
+
+@keyframes splashCard {
+  0% { opacity: 0; transform: scale(1.65) rotate(-14deg); }
+  22% { opacity: 1; transform: scale(1) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1.04) rotate(-2deg); }
+}
+
+@keyframes cardSlam {
+  0% { opacity: 0; transform: translateY(-48px) scale(1.38) rotate(-4deg); filter: brightness(1.8); }
+  55% { opacity: 1; transform: translateY(4px) scale(0.95) rotate(1deg); filter: brightness(1.15); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); filter: brightness(1); }
+}
+
+@keyframes arenaShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px); }
+  30% { transform: translate(7px, -4px); }
+  45% { transform: translate(-5px, -3px); }
+  60% { transform: translate(5px, 3px); }
+  75% { transform: translate(-3px, 2px); }
+}
+
+.animate-splash-flash { animation: splashFlash 0.45s ease-out forwards; }
+.animate-splash-band { animation: splashBand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-splash-card { animation: splashCard 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-card-slam { animation: cardSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-arena-shake { animation: arenaShake 0.45s ease-in-out 0.25s; }
+
+@keyframes carouselProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.animate-carousel-progress {
+  animation: carouselProgress 4s linear forwards;
+}
