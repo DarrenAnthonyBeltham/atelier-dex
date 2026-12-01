@@ -71,27 +71,32 @@ export default function LeaderboardPage() {
       />
 
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/88 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="text-xs font-black uppercase tracking-wider px-3.5 py-2 rounded-lg bg-[#11182B] hover:bg-[#19233D] border border-white/10 text-slate-200 hover:text-[#FFCB05]"
+            className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider px-3 py-2 rounded-lg bg-[#11182B] hover:bg-[#19233D] border border-white/10 text-slate-200 hover:text-[#FFCB05] whitespace-nowrap shrink-0"
           >
-            ← Stadium Lobby
+            <span>←</span>
+            <span className="sm:hidden">Lobby</span>
+            <span className="hidden sm:inline">Stadium Lobby</span>
           </Link>
-          <span className="text-sm font-black uppercase tracking-[0.22em] text-[#FFCB05]">
+
+          <span className="hidden md:block text-sm font-black uppercase tracking-[0.22em] text-[#FFCB05] whitespace-nowrap">
             Global League Ladder
           </span>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={fetchLeaderboard}
-              className="text-xs font-black uppercase tracking-wider px-3 py-2 rounded-lg bg-[#11182B] hover:bg-[#19233D] border border-white/10 text-slate-200 hover:text-[#FFCB05] cursor-pointer"
+              aria-label="Refresh leaderboard"
+              className="text-xs font-black uppercase px-3 py-2 rounded-lg bg-[#11182B] hover:bg-[#19233D] border border-white/10 text-slate-200 hover:text-[#FFCB05] cursor-pointer whitespace-nowrap"
             >
               ↻
             </button>
             <Link
               href="/deck-builder"
-              className="text-xs font-black uppercase tracking-wider px-3.5 py-2 rounded-lg bg-[#E3350D] hover:bg-[#F0441C] text-white"
+              className="text-xs font-black uppercase tracking-wider px-3.5 py-2 rounded-lg bg-[#E3350D] hover:bg-[#F0441C] text-white whitespace-nowrap"
             >
               Deck Forge
             </Link>
@@ -99,10 +104,10 @@ export default function LeaderboardPage() {
         </div>
       </header>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-6 pt-8 space-y-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-6 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
         <section className="rounded-3xl bg-[#0B1222] border border-white/10 overflow-hidden shadow-2xl">
           <div className="h-1.5 w-full bg-gradient-to-r from-[#E3350D] via-[#FFCB05] to-[#2A75BB]" />
-          <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="p-5 sm:p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <span className="text-[10px] font-black uppercase tracking-[0.24em] text-[#FFCB05]">
                 Ranked ELO Standings
@@ -116,15 +121,15 @@ export default function LeaderboardPage() {
             </div>
 
             {viewer && (
-              <div className="bg-[#070B14] border border-[#FFCB05]/45 rounded-2xl p-4 min-w-[260px]">
+              <div className="bg-[#070B14] border border-[#FFCB05]/45 rounded-2xl p-4 sm:min-w-[260px]">
                 <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
                   Your Standing
                 </span>
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-2xl">{viewer.avatar}</span>
-                    <div>
-                      <div className="text-sm font-black text-white">{viewer.displayName}</div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-2xl shrink-0">{viewer.avatar}</span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-black text-white truncate">{viewer.displayName}</div>
                       <span
                         className={`inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded border mt-0.5 ${TIER_UI[viewer.tier].pill}`}
                       >
@@ -132,7 +137,7 @@ export default function LeaderboardPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <div className="text-xl font-black text-[#FFCB05]">{viewer.elo}</div>
                     <div className="text-[10px] font-bold text-slate-400">
                       {viewer.rank ? `Rank #${viewer.rank}` : 'Unranked'}
@@ -148,7 +153,7 @@ export default function LeaderboardPage() {
           <button
             type="button"
             onClick={() => setTierFilter('ALL')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase border cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black uppercase border cursor-pointer whitespace-nowrap ${
               tierFilter === 'ALL'
                 ? 'bg-[#FFCB05] text-[#070B14] border-[#FFCB05]'
                 : 'bg-[#0B1222] text-slate-400 border-white/10 hover:text-white'
@@ -161,7 +166,7 @@ export default function LeaderboardPage() {
               key={t}
               type="button"
               onClick={() => setTierFilter(t)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase border cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black uppercase border cursor-pointer whitespace-nowrap ${
                 tierFilter === t
                   ? `${TIER_UI[t].pill} ring-2 ring-white/50`
                   : 'bg-[#0B1222] text-slate-400 border-white/10 hover:text-white'
@@ -175,7 +180,7 @@ export default function LeaderboardPage() {
         {loading ? (
           <div className="h-72 rounded-3xl bg-[#0B1222] border border-white/10 animate-pulse" />
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl bg-[#0B1222] border border-white/10 p-12 text-center text-sm text-slate-400">
+          <div className="rounded-3xl bg-[#0B1222] border border-white/10 p-10 sm:p-12 text-center text-sm text-slate-400">
             No ranked trainers in this tier yet. Create a Trainer account and finish a match to claim #1!
           </div>
         ) : (
@@ -202,12 +207,12 @@ export default function LeaderboardPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-[#070B14] border border-white/15 flex items-center justify-center text-2xl">
+                      <div className="w-12 h-12 rounded-xl bg-[#070B14] border border-white/15 flex items-center justify-center text-2xl shrink-0">
                         {entry.avatar}
                       </div>
-                      <div>
-                        <div className="text-lg font-black text-white">{entry.displayName}</div>
-                        <div className="text-xs text-slate-400">@{entry.username}</div>
+                      <div className="min-w-0">
+                        <div className="text-lg font-black text-white truncate">{entry.displayName}</div>
+                        <div className="text-xs text-slate-400 truncate">@{entry.username}</div>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center text-xs">
@@ -269,7 +274,7 @@ export default function LeaderboardPage() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span
-                              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${TIER_UI[row.tier].pill}`}
+                              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border whitespace-nowrap ${TIER_UI[row.tier].pill}`}
                             >
                               {TIER_UI[row.tier].label}
                             </span>
@@ -277,14 +282,14 @@ export default function LeaderboardPage() {
                           <td className="py-3.5 px-4 text-right font-mono font-black text-white">
                             {row.elo}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-bold">
+                          <td className="py-3.5 px-4 text-right font-bold whitespace-nowrap">
                             <span className="text-emerald-400">{row.wins}</span> /{' '}
                             <span className="text-rose-400">{row.losses}</span>
                           </td>
                           <td className="py-3.5 px-4 text-right font-black text-sky-300">
                             {row.winRate}%
                           </td>
-                          <td className="py-3.5 px-4 text-right font-bold text-amber-300">
+                          <td className="py-3.5 px-4 text-right font-bold text-amber-300 whitespace-nowrap">
                             {row.winStreak > 0 ? `🔥 ${row.winStreak}` : '—'}
                           </td>
                         </tr>

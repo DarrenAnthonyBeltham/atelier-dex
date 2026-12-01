@@ -224,24 +224,25 @@ export default function HomePage() {
         }}
       />
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/85 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3 group">
-            <PokeballMark className="w-8 h-8 text-[#070B14] transition-transform duration-300 group-hover:rotate-45" />
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/88 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2.5 group min-w-0 shrink-0">
+            <PokeballMark className="w-7 h-7 sm:w-8 sm:h-8 text-[#070B14] transition-transform duration-300 group-hover:rotate-45 shrink-0" />
             <div className="leading-none">
-              <span className="block text-base md:text-lg font-black tracking-wider uppercase text-white">
+              <span className="block text-sm sm:text-lg font-black tracking-wider uppercase text-white whitespace-nowrap">
                 Atelier<span className="text-[#FFCB05]">Dex</span>
               </span>
-              <span className="block text-[9px] font-bold tracking-[0.26em] uppercase text-slate-400 mt-0.5">
+              <span className="hidden sm:block text-[9px] font-bold tracking-[0.26em] uppercase text-slate-400 mt-0.5 whitespace-nowrap">
                 Pokémon TCG Stadium
               </span>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/leaderboard"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#11182B] hover:bg-[#18223C] border border-white/10 hover:border-[#FFCB05]/60 text-xs font-extrabold tracking-wide text-slate-200 hover:text-[#FFCB05] transition-all"
+              aria-label="Ranked Leaderboard"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg bg-[#11182B] hover:bg-[#18223C] border border-white/10 hover:border-[#FFCB05]/60 text-xs font-extrabold tracking-wide text-slate-200 hover:text-[#FFCB05] transition-all whitespace-nowrap"
             >
               <span>🏆</span>
               <span className="hidden sm:inline">Ranked</span>
@@ -249,9 +250,10 @@ export default function HomePage() {
 
             <Link
               href="/deck-builder"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#11182B] hover:bg-[#18223C] border border-white/10 hover:border-[#FFCB05]/60 text-xs font-extrabold tracking-wide text-slate-200 hover:text-[#FFCB05] transition-all"
+              aria-label="Deck Forge"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg bg-[#11182B] hover:bg-[#18223C] border border-white/10 hover:border-[#FFCB05]/60 text-xs font-extrabold tracking-wide text-slate-200 hover:text-[#FFCB05] transition-all whitespace-nowrap"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 shrink-0">
                 <rect x="4" y="4" width="12" height="16" rx="2" />
                 <path d="M16 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9" />
               </svg>
@@ -260,20 +262,20 @@ export default function HomePage() {
 
             <button
               onClick={() => setAuthOpen(true)}
-              className="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg bg-[#11182B] hover:bg-[#18223C] border border-white/15 hover:border-[#FFCB05]/70 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 pl-1.5 pr-2.5 sm:pl-2 sm:pr-3 py-1 rounded-lg bg-[#11182B] hover:bg-[#18223C] border border-white/15 hover:border-[#FFCB05]/70 transition-all cursor-pointer"
             >
-              <span className="w-7 h-7 rounded-md bg-[#070B14] border border-white/10 flex items-center justify-center text-sm">
+              <span className="w-7 h-7 rounded-md bg-[#070B14] border border-white/10 flex items-center justify-center text-sm shrink-0">
                 {activeAvatar}
               </span>
-              <div className="text-left leading-tight">
-                <span className="block text-xs font-extrabold text-white">{activeName}</span>
+              <div className="text-left leading-tight max-w-[78px] sm:max-w-none">
+                <span className="block text-xs font-extrabold text-white truncate">{activeName}</span>
                 {user ? (
-                  <span className="block text-[10px] font-bold text-[#FFCB05]">
-                    {user.elo} ELO · {user.wins}W-{user.losses}L
+                  <span className="block text-[10px] font-bold text-[#FFCB05] truncate">
+                    {user.elo} ELO
                   </span>
                 ) : (
-                  <span className="block text-[10px] font-semibold text-sky-400">
-                    Trainer Card
+                  <span className="block text-[10px] font-semibold text-sky-400 truncate">
+                    Sign In
                   </span>
                 )}
               </div>
@@ -282,16 +284,16 @@ export default function HomePage() {
         </div>
       </header>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-6 pt-8 pb-20 space-y-14">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-6 pt-6 sm:pt-8 pb-20 space-y-12 sm:space-y-14">
         <section className="relative rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#0F172A] via-[#0B1222] to-[#080D1A] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
           <div className="h-1.5 w-full bg-gradient-to-r from-[#E3350D] via-[#FFCB05] to-[#2A75BB]" />
 
-          <div className="relative p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="relative p-5 sm:p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <PokeballWatermark className="pointer-events-none absolute -right-12 -bottom-16 w-72 h-72 text-white/[0.03]" />
 
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#E3350D]/15 border border-[#E3350D]/40 text-[#FF7A59] text-[11px] font-black uppercase tracking-[0.18em]">
-                <span className="w-2 h-2 rounded-full bg-[#E3350D] animate-pulse" />
+            <div className="lg:col-span-7 space-y-5 min-w-0">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#E3350D]/15 border border-[#E3350D]/40 text-[#FF7A59] text-[10px] sm:text-[11px] font-black uppercase tracking-[0.16em]">
+                <span className="w-2 h-2 rounded-full bg-[#E3350D] animate-pulse shrink-0" />
                 Live 1v1 & Solo AI Ranked Stadium
               </div>
 
@@ -305,7 +307,7 @@ export default function HomePage() {
               </div>
 
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Room Privacy:
                   </span>
@@ -317,7 +319,7 @@ export default function HomePage() {
                         setVisibility(v);
                         setRoomError(null);
                       }}
-                      className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                      className={`px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-black uppercase tracking-wider border transition-all cursor-pointer whitespace-nowrap ${
                         visibility === v
                           ? v === 'PUBLIC'
                             ? 'bg-emerald-500 text-slate-950 border-emerald-400'
@@ -334,28 +336,28 @@ export default function HomePage() {
 
                 {roomError && <p className="text-xs font-bold text-rose-400">{roomError}</p>}
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
                   <button
                     disabled={creatingRoom}
                     onClick={() => createAndJoinRoom()}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-[#E3350D] hover:bg-[#F0441C] text-white font-black uppercase tracking-wider text-sm border-b-4 border-[#991B1B] active:border-b-0 active:translate-y-1 transition-all shadow-[0_12px_32px_rgba(227,53,13,0.35)] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl bg-[#E3350D] hover:bg-[#F0441C] text-white font-black uppercase tracking-wider text-sm border-b-4 border-[#991B1B] active:border-b-0 active:translate-y-1 transition-all shadow-[0_12px_32px_rgba(227,53,13,0.35)] cursor-pointer disabled:opacity-50 shrink-0"
                   >
-                    <PokeballMark className="w-5 h-5 text-[#991B1B]" />
+                    <PokeballMark className="w-5 h-5 text-[#991B1B] shrink-0" />
                     {creatingRoom ? 'Allocating...' : 'Create 5-Letter Room'}
                   </button>
 
-                  <form onSubmit={joinRoom} className="flex flex-1 gap-2 max-w-md">
+                  <form onSubmit={joinRoom} className="flex w-full min-w-0 flex-1 gap-2 sm:max-w-md">
                     <input
                       type="text"
                       value={roomId}
                       onChange={(e) => setRoomId(e.target.value.toUpperCase())}
                       placeholder="5-LETTER CODE"
                       maxLength={5}
-                      className="flex-1 px-4 py-3.5 rounded-xl bg-[#070B14] border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#FFCB05] font-mono font-bold tracking-[0.25em] uppercase text-sm"
+                      className="min-w-0 w-full flex-1 px-3.5 sm:px-4 py-3.5 rounded-xl bg-[#070B14] border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#FFCB05] font-mono font-bold tracking-[0.14em] sm:tracking-[0.22em] uppercase text-sm"
                     />
                     <button
                       type="submit"
-                      className="px-5 py-3.5 rounded-xl bg-[#2A75BB] hover:bg-[#3585D1] text-white font-black uppercase tracking-wider text-xs border-b-4 border-[#1B4D7E] active:border-b-0 active:translate-y-1 transition-all cursor-pointer shrink-0"
+                      className="px-4 sm:px-5 py-3.5 rounded-xl bg-[#2A75BB] hover:bg-[#3585D1] text-white font-black uppercase tracking-wider text-xs border-b-4 border-[#1B4D7E] active:border-b-0 active:translate-y-1 transition-all cursor-pointer shrink-0"
                     >
                       Join
                     </button>
@@ -366,7 +368,7 @@ export default function HomePage() {
                   <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-purple-300 mb-2">
                     Instant Solo vs AI Gym Leader
                   </span>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {BOT_TIERS.map((tier) => {
                       const prof = BOT_PROFILES[tier];
                       return (
@@ -375,11 +377,11 @@ export default function HomePage() {
                           type="button"
                           disabled={creatingRoom}
                           onClick={() => createAndJoinRoom({ botDifficulty: tier })}
-                          className="p-2.5 rounded-xl bg-[#070B14]/90 hover:bg-purple-600/20 border border-white/10 hover:border-purple-400/60 text-left transition-all cursor-pointer disabled:opacity-50"
+                          className="p-3 sm:p-2.5 rounded-xl bg-[#070B14]/90 hover:bg-purple-600/20 border border-white/10 hover:border-purple-400/60 flex sm:block items-center justify-between gap-2 text-left transition-all cursor-pointer disabled:opacity-50"
                         >
-                          <div className="flex items-center gap-1.5 text-xs font-black text-white">
+                          <div className="flex items-center gap-2 text-xs font-black text-white">
                             <span>{prof.avatar}</span>
-                            <span className="truncate">
+                            <span>
                               {tier === 'ROOKIE'
                                 ? 'Rookie'
                                 : tier === 'GYM_LEADER'
@@ -387,7 +389,7 @@ export default function HomePage() {
                                 : 'Champion'}
                             </span>
                           </div>
-                          <span className="block text-[10px] text-slate-400 truncate mt-0.5">
+                          <span className="block text-[10px] text-slate-400 truncate sm:mt-0.5">
                             {prof.name.replace(' AI', '')}
                           </span>
                         </button>
@@ -398,8 +400,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-[#070B14]/85 border border-white/10 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="lg:col-span-5 bg-[#070B14]/85 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-2">
                 <div>
                   <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-[#FFCB05]">
                     Tactical Type Chart
@@ -408,7 +410,7 @@ export default function HomePage() {
                     Elemental Matchup Checker
                   </h2>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-300">
+                <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-300 whitespace-nowrap">
                   1.5× Counter
                 </span>
               </div>
