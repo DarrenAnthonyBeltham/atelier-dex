@@ -1,9 +1,9 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
-import { getJson, setJson } from '@/lib/redis';
-import { PublicProfile } from '@/types/tcg';
+import { getJson, setJson, updateLeaderboardScore } from '@/lib/redis';
+import { PublicProfile, RankTier, SavedDeckSlot } from '@/types/tcg';
 
-export interface StoredUser extends PublicProfile {
+export interface StoredUser extends Omit<PublicProfile, 'tier'> {
   passwordHash: string;
   salt: string;
   createdAt: number;
@@ -13,6 +13,39 @@ const SESSION_COOKIE = 'atelier_session';
 const SECRET = process.env.AUTH_SECRET || 'atelier-dex-dev-secret-change-me';
 
 export const AVATAR_OPTIONS = ['⚡', '🔥', '💧', '🌿', '🔮', '🐉', '👑', '🦊', '👻', '🛡️'];
+
+export function getRankTier(elo: number): RankTier {
+  if (elo >= 1600) return 'MASTER_BALL';
+  if (elo >= 1350) return 'ULTRA_BALL';
+  if (elo >= 1150) return 'GREAT_BALL';
+  return 'POKE_BALL';
+}
+
+export const RANK_TIER_META: Record<
+  RankTier,
+  { label: string; badgeClass: string; minElo: number }
+> = {
+  POKE_BALL: {
+    label: 'Poké Ball',
+    badgeClass: 'bg-[#E3350D]/20 text-[#FF7A59] border-[#E3350D]/50',
+    minElo: 0,
+  },
+  GREAT_BALL: {
+    label: 'Great Ball',
+    badgeClass: 'bg-[#2A75BB]/25 text-[#60B4FF] border-[#38BDF8]/50',
+    minElo: 1150,
+  },
+  ULTRA_BALL: {
+    label: 'Ultra Ball',
+    badgeClass: 'bg-[#FFCB05]/20 text-[#FFCB05] border-[#FFCB05]/55',
+    minElo: 1350,
+  },
+  MASTER_BALL: {
+    label: 'Master Ball',
+    badgeClass: 'bg-purple-600/25 text-purple-200 border-purple-400/60',
+    minElo: 1600,
+  },
+};
 
 export function hashPassword(password: string, salt?: string) {
   const usedSalt = salt || crypto.randomBytes(16).toString('hex');
@@ -35,17 +68,39 @@ function verifyToken(token: string): string | null {
   return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)) ? username : null;
 }
 
+function normalizeSavedDecks(user: StoredUser): SavedDeckSlot[] {
+  if (Array.isArray(user.savedDecks) && user.savedDecks.length > 0) {
+    return user.savedDecks;
+  }
+  if (Array.isArray(user.customDeck) && user.customDeck.length >= 4) {
+    return [
+      {
+        id: 'slot-1',
+        name: 'Custom Deck 1',
+        pokemon: user.customDeck,
+        updatedAt: user.createdAt || Date.now(),
+      },
+    ];
+  }
+  return [];
+}
+
 export function toPublicProfile(user: StoredUser): PublicProfile {
+  const elo = typeof user.elo === 'number' ? user.elo : 1000;
+  const savedDecks = normalizeSavedDecks(user);
   return {
     username: user.username,
     displayName: user.displayName,
     avatar: user.avatar,
+    elo,
+    tier: getRankTier(elo),
     wins: user.wins || 0,
     losses: user.losses || 0,
     winStreak: user.winStreak || 0,
     bestStreak: user.bestStreak || 0,
     friends: user.friends || [],
-    customDeck: user.customDeck || [],
+    customDeck: savedDecks[0]?.pokemon || user.customDeck || [],
+    savedDecks,
     matchHistory: user.matchHistory || [],
   };
 }
@@ -55,7 +110,12 @@ export async function getUserByUsername(username: string): Promise<StoredUser | 
 }
 
 export async function saveUser(user: StoredUser): Promise<void> {
-  await setJson(`tcg-user:${user.username.toLowerCase().trim()}`, user);
+  const elo = typeof user.elo === 'number' ? user.elo : 1000;
+  user.elo = elo;
+  await Promise.all([
+    setJson(`tcg-user:${user.username.toLowerCase().trim()}`, user),
+    updateLeaderboardScore(user.username, elo),
+  ]);
 }
 
 export async function setSessionCookie(username: string) {
@@ -83,48 +143,60 @@ export async function getCurrentUser(): Promise<StoredUser | null> {
   return getUserByUsername(username);
 }
 
+function calculateEloDelta(winnerElo: number, loserElo: number, kFactor = 32): number {
+  const expectedWinner = 1 / (1 + Math.pow(10, (loserElo - winnerElo) / 400));
+  return Math.max(8, Math.round(kFactor * (1 - expectedWinner)));
+}
+
 export async function recordMatchResult(
   winnerUsername?: string,
   winnerName = 'Opponent',
   loserUsername?: string,
-  loserName = 'Opponent'
+  loserName = 'Opponent',
+  isBotMatch = false
 ) {
   const now = Date.now();
+  const winner = winnerUsername ? await getUserByUsername(winnerUsername) : null;
+  const loser = loserUsername ? await getUserByUsername(loserUsername) : null;
 
-  if (winnerUsername) {
-    const winner = await getUserByUsername(winnerUsername);
-    if (winner) {
-      winner.wins = (winner.wins || 0) + 1;
-      winner.winStreak = (winner.winStreak || 0) + 1;
-      winner.bestStreak = Math.max(winner.bestStreak || 0, winner.winStreak);
-      winner.matchHistory = [
-        {
-          id: crypto.randomUUID(),
-          opponentName: loserName,
-          result: 'WIN' as const,
-          timestamp: now,
-        },
-        ...(winner.matchHistory || []),
-      ].slice(0, 15);
-      await saveUser(winner);
-    }
+  const winnerBaseElo = winner?.elo ?? 1000;
+  const loserBaseElo = loser?.elo ?? 1000;
+  const kFactor = isBotMatch ? 14 : 32;
+  const delta = calculateEloDelta(winnerBaseElo, loserBaseElo, kFactor);
+
+  if (winner) {
+    winner.elo = winnerBaseElo + delta;
+    winner.wins = (winner.wins || 0) + 1;
+    winner.winStreak = (winner.winStreak || 0) + 1;
+    winner.bestStreak = Math.max(winner.bestStreak || 0, winner.winStreak);
+    winner.matchHistory = [
+      {
+        id: crypto.randomUUID(),
+        opponentName: loserName,
+        result: 'WIN' as const,
+        eloDelta: delta,
+        timestamp: now,
+      },
+      ...(winner.matchHistory || []),
+    ].slice(0, 20);
+    await saveUser(winner);
   }
 
-  if (loserUsername) {
-    const loser = await getUserByUsername(loserUsername);
-    if (loser) {
-      loser.losses = (loser.losses || 0) + 1;
-      loser.winStreak = 0;
-      loser.matchHistory = [
-        {
-          id: crypto.randomUUID(),
-          opponentName: winnerName,
-          result: 'LOSS' as const,
-          timestamp: now,
-        },
-        ...(loser.matchHistory || []),
-      ].slice(0, 15);
-      await saveUser(loser);
-    }
+  if (loser) {
+    const lossDrop = isBotMatch ? Math.floor(delta * 0.6) : delta;
+    loser.elo = Math.max(600, loserBaseElo - lossDrop);
+    loser.losses = (loser.losses || 0) + 1;
+    loser.winStreak = 0;
+    loser.matchHistory = [
+      {
+        id: crypto.randomUUID(),
+        opponentName: winnerName,
+        result: 'LOSS' as const,
+        eloDelta: -lossDrop,
+        timestamp: now,
+      },
+      ...(loser.matchHistory || []),
+    ].slice(0, 20);
+    await saveUser(loser);
   }
 }

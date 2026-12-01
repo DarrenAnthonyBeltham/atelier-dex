@@ -30,6 +30,7 @@ const EVENT_HEADERS: Record<BattleEvent['type'], string> = {
   TRAINER: 'TRAINER CARD ACTIVATED',
   HEAL: 'RECOVERY SURGE',
   ENERGY: 'ENERGY OVERCHARGE',
+  STATUS: 'STATUS AFFLICTION',
 };
 
 export const BattleSplashOverlay = ({ event }: BattleSplashOverlayProps) => {
@@ -104,6 +105,11 @@ export const BattleSplashOverlay = ({ event }: BattleSplashOverlayProps) => {
               {visibleEvent.wasBlocked && (
                 <span className="text-xs font-black text-slate-950 bg-sky-300 px-2.5 py-0.5 rounded-full">
                   SHIELD BLOCKED -50%
+                </span>
+              )}
+              {visibleEvent.statusApplied && (
+                <span className="text-xs font-black text-white bg-purple-700 px-2.5 py-0.5 rounded-full border border-purple-300/60">
+                  {visibleEvent.statusApplied}!
                 </span>
               )}
             </div>

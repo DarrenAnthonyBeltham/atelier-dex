@@ -9,7 +9,10 @@ const TCG_NAME_OVERRIDES: Record<string, string> = {
 };
 
 const cardCache = new Map<string, TcgCard>();
-const trainerArtCache = new Map<string, { small: string; large: string; setName?: string; illustrator?: string; rarity?: string }>();
+const trainerArtCache = new Map<
+  string,
+  { small: string; large: string; setName?: string; illustrator?: string; rarity?: string }
+>();
 
 interface TcgDexBrief {
   id: string;
@@ -19,16 +22,26 @@ interface TcgDexBrief {
 
 interface TcgDexDetail {
   id: string;
+  localId?: string;
   name: string;
   category?: string;
   image?: string;
   hp?: number;
   stage?: string;
+  evolveFrom?: string;
+  dexId?: number[];
+  regulationMark?: string;
   rarity?: string;
   illustrator?: string;
   retreat?: number;
   description?: string;
-  set?: { name?: string };
+  set?: {
+    name?: string;
+    cardCount?: {
+      official?: number;
+      total?: number;
+    };
+  };
   types?: string[];
   abilities?: {
     name: string;
@@ -45,6 +58,10 @@ interface TcgDexDetail {
     type: string;
     value?: string;
   }[];
+  resistances?: {
+    type: string;
+    value?: string;
+  }[];
 }
 
 function normalizeName(rawName: string): string {
@@ -56,10 +73,15 @@ function normalizeName(rawName: string): string {
 function mapDetailToCard(detail: TcgDexDetail): TcgCard {
   return {
     id: detail.id,
+    localId: detail.localId,
+    setTotal: detail.set?.cardCount?.official || detail.set?.cardCount?.total,
+    regulationMark: detail.regulationMark,
     name: detail.name,
     cardKind: 'POKEMON',
     hp: String(detail.hp || 70),
     stage: detail.stage || 'Basic',
+    evolvesFrom: detail.evolveFrom,
+    dexId: detail.dexId,
     rarity: detail.rarity || 'Rare',
     setName: detail.set?.name || 'Atelier Series',
     illustrator: detail.illustrator || 'Pokémon TCG',
@@ -85,6 +107,10 @@ function mapDetailToCard(detail: TcgDexDetail): TcgCard {
     weaknesses: (detail.weaknesses || []).map((w) => ({
       type: w.type,
       value: w.value || '×2',
+    })),
+    resistances: (detail.resistances || []).map((r) => ({
+      type: r.type,
+      value: r.value || '-30',
     })),
   };
 }
@@ -175,7 +201,7 @@ export async function getTrainerCardArt(queryNames: string[]) {
   return null;
 }
 
-export async function searchCards(query: string, limit = 12): Promise<TcgCard[]> {
+export async function searchCards(query: string, limit = 16): Promise<TcgCard[]> {
   const clean = query.trim();
   if (clean.length < 2) return [];
 

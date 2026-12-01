@@ -1,6 +1,6 @@
 'use client';
 
-import { CardInstance } from '@/types/tcg';
+import { CardInstance, StatusCondition } from '@/types/tcg';
 import Image from 'next/image';
 
 interface GameCardProps {
@@ -25,6 +25,25 @@ const TRAINER_ACCENTS: Record<string, string> = {
   DRAW_2: 'from-sky-500/35 via-slate-900 to-indigo-950 border-sky-400/80',
   ENERGY_TURBO: 'from-amber-400/35 via-slate-900 to-orange-950 border-amber-400/80',
   BOSS_ORDERS: 'from-purple-500/35 via-slate-900 to-rose-950 border-purple-400/80',
+  CRUSHING_HAMMER: 'from-slate-400/35 via-slate-900 to-zinc-950 border-slate-300/80',
+  FREE_SWITCH: 'from-cyan-400/35 via-slate-900 to-sky-950 border-cyan-300/80',
+  PIERCE_30: 'from-orange-500/35 via-slate-900 to-red-950 border-orange-400/80',
+  AEGIS_CHARM: 'from-blue-500/35 via-slate-900 to-indigo-950 border-sky-400/80',
+};
+
+const STATUS_BADGE: Record<StatusCondition, { label: string; style: string }> = {
+  BURNED: {
+    label: '🔥 BURN',
+    style: 'bg-orange-600 text-white border-orange-300',
+  },
+  POISONED: {
+    label: '☠️ PSN',
+    style: 'bg-purple-700 text-purple-100 border-purple-300',
+  },
+  PARALYZED: {
+    label: '⚡ PAR',
+    style: 'bg-amber-400 text-slate-950 border-white',
+  },
 };
 
 export const GameCard = ({
@@ -37,7 +56,7 @@ export const GameCard = ({
   onClick,
   onInspect,
 }: GameCardProps) => {
-  if (isFaceDown || !instance) {
+  if (isFaceDown || !instance || instance.card.id === 'hidden-card') {
     return (
       <div
         className={`${sizeClasses[size]} rounded-xl bg-gradient-to-br from-blue-800 via-indigo-900 to-slate-900 border-2 border-amber-400/80 shadow-lg flex items-center justify-center select-none`}
@@ -67,8 +86,10 @@ export const GameCard = ({
           }
         }}
         className={`relative group ${sizeClasses[size]} rounded-xl border-2 overflow-hidden shadow-xl select-none transition-all duration-200 bg-gradient-to-b ${accent} ${
-          onClick ? 'cursor-pointer hover:-translate-y-2 hover:scale-105 hover:shadow-[0_0_24px_rgba(251,191,36,0.45)]' : ''
-        } ${animationClass}`}
+          onClick
+            ? 'cursor-pointer hover:-translate-y-2 hover:scale-105 hover:shadow-[0_0_24px_rgba(251,191,36,0.45)]'
+            : ''
+        } ${isHighlighted ? 'ring-2 ring-[#FFCB05]' : ''} ${animationClass}`}
       >
         {hasImage ? (
           <Image
@@ -113,8 +134,9 @@ export const GameCard = ({
     );
   }
 
-  const hpPct = Math.max(0, Math.min(100, (instance.currentHp / instance.maxHp) * 100));
+  const hpPct = Math.max(0, Math.min(100, (instance.currentHp / Math.max(1, instance.maxHp)) * 100));
   const hpColor = hpPct > 50 ? 'bg-emerald-400' : hpPct > 25 ? 'bg-amber-400' : 'bg-rose-500';
+  const statusBadge = instance.status ? STATUS_BADGE[instance.status] : null;
 
   return (
     <div
@@ -131,7 +153,7 @@ export const GameCard = ({
         isGuarding
           ? 'ring-4 ring-sky-400 shadow-[0_0_28px_rgba(56,189,248,0.85)]'
           : isHighlighted
-          ? 'ring-2 ring-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.65)]'
+          ? 'ring-2 ring-amber-400 shadow-[0_0_22px_rgba(251,191,36,0.75)]'
           : 'shadow-xl'
       }`}
     >
@@ -156,6 +178,14 @@ export const GameCard = ({
         </div>
       )}
 
+      {statusBadge && (
+        <div
+          className={`absolute bottom-9 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider shadow-lg whitespace-nowrap z-10 ${statusBadge.style}`}
+        >
+          {statusBadge.label}
+        </div>
+      )}
+
       {onInspect && (
         <button
           type="button"
@@ -177,7 +207,10 @@ export const GameCard = ({
           </span>
         </div>
         <div className="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
-          <div className={`h-full ${hpColor} transition-all duration-300`} style={{ width: `${hpPct}%` }} />
+          <div
+            className={`h-full ${hpColor} transition-all duration-300`}
+            style={{ width: `${hpPct}%` }}
+          />
         </div>
       </div>
     </div>
